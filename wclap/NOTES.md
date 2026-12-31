@@ -20,6 +20,7 @@ The original calls itself "still in early stages of development".
 - A reset by the host ends the notes at once.
 - The voices look up the parameters by name once, not for every sample.
 - `ANDES_HEADLESS` leaves out the editor in the module. The keys that sound come to the page's keyboard from the module.
+- The editor writes with DejaVu Sans, the original with the system's font.
 - JUCE 8.0.18 in place of 5.3.2. The host shows a parameter's value (0.005 for the attack in seconds) instead of its position from 0 to 1.
 
 ## As in the original

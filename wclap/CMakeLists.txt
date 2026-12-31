@@ -20,10 +20,13 @@ set(ENGINE "${ROOT}/Source/PluginProcessor.cpp" "${ROOT}/Source/AndesSound.cpp" 
     "${ROOT}/Source/EnvelopeGenerator.cpp" "${ROOT}/Source/Noise.cpp")
 
 if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
+    # The original writes with the system's font
+    circuit_forge_binary_data(WEB_FONTS WebFonts "${CIRCUIT_FORGE}/.toolchains/fonts/DejaVuSans.ttf")
     set(TARGET andes_editor)
     add_executable(andes_editor editor.cpp ${ENGINE} "${ROOT}/Source/PluginEditor.cpp" "${ROOT}/Source/AndesLookAndFeel.cpp"
         "${ROOT}/Source/AndesSlider.cpp" "${ROOT}/Source/EnvelopeEditor.cpp" "${ROOT}/Source/NoiseEditor.cpp"
-        "${ROOT}/Source/WaveformVisualiser.cpp")
+        "${ROOT}/Source/WaveformVisualiser.cpp" ${WEB_FONTS})
+    target_include_directories(andes_editor PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
     circuit_forge_editor(andes_editor BUNDLE "${BUNDLE}" PAGE "${CMAKE_CURRENT_LIST_DIR}/index.html")
 else()
     set(TARGET andes_module)

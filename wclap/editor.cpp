@@ -13,6 +13,7 @@
 #include <wclap_juce/editor_bridge.h>
 
 #include "../Source/PluginEditor.h"
+#include "WebFonts.h"
 #include "sync.h"
 
 #include <bitset>
@@ -137,6 +138,7 @@ EMSCRIPTEN_KEEPALIVE int wclap_ui_init (double pixelRatio)
         return 1;
 
     App::pixelRatio = pixelRatio;
+    juce::webclap::registerFont (WebFonts::DejaVuSans_ttf, (size_t) WebFonts::DejaVuSans_ttfSize, true);
     juce::webclap::setDesktop (16, 16, pixelRatio);
     app = new App();
     return 1;
