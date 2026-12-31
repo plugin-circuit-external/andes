@@ -22,7 +22,11 @@
 AndesVoice::AndesVoice(AndesAudioProcessor& processor)
     : currentPhase(0), phaseDelta(0), level(0),
       processor(processor),
-      envGen(processor)
+      envGen(processor),
+      octaves(processor.parameters.getRawParameterValue("octaves")),
+      persistence(processor.parameters.getRawParameterValue("persistence")),
+      offset(processor.parameters.getRawParameterValue("offset")),
+      warping(processor.parameters.getRawParameterValue("warping"))
 {
 }
 
@@ -91,10 +95,10 @@ void AndesVoice::renderNextBlock(AudioSampleBuffer& outputBuffer, int startSampl
             float phase = fmod(currentPhase, 2);
             const float envLevel = envGen.next();
             const float currentSample = processor.noise.fbm(phase,
-                                                            (int) *processor.parameters.getRawParameterValue("octaves"),
-                                                            *processor.parameters.getRawParameterValue("persistence"),
-                                                            *processor.parameters.getRawParameterValue("offset"),
-                                                            *processor.parameters.getRawParameterValue("warping")) * level * envLevel;
+                                                            (int) *octaves,
+                                                            *persistence,
+                                                            *offset,
+                                                            *warping) * level * envLevel;
 
             for (int i = outputBuffer.getNumChannels(); --i >= 0;)
                 outputBuffer.addSample(i, startSample, currentSample);

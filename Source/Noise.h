@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <atomic>
+#include <cstdint>
 #include <random>
 
 class Noise
@@ -29,10 +31,22 @@ public:
     float fbm(float z, int octaves, float persistence, float offset, float warping);
 
     uint32_t getSeed();
+
+    // Makes new gradients. They are heard from the next update() on, so that this
+    // can run while another thread plays.
     void setSeed(uint32_t seed);
 
+    // Called by the thread that plays, between blocks
+    void update();
+
 private:
-    float gradients[65536];
+    // One table is played, one is written and one is waiting
+    static constexpr int fresh = 4;
+    float tables[3][65536];
+    const float* gradients = tables[0];
+    int playing = 0, writing = 1;
+    std::atomic<int> waiting { 2 };
+
     std::mt19937 random;
     uint32_t seed_;
 

@@ -27,26 +27,26 @@ EnvelopeEditor::EnvelopeEditor(AndesAudioProcessor& processor) : processor(proce
 
     attSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     attSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
-    attSlider.setGetTextFromValueFunc([](double value) { return String(round(value * 1000)) + " ms"; });
+    attSlider.setGetTextFromValueFunc([](double value) { return String((int) round(value * 1000)) + " ms"; });
     sliderGroup.addAndMakeVisible(&attSlider);
     attAttachment = new SliderAttachment(processor.parameters, "env1att", attSlider);
 
 
     decSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     decSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
-    decSlider.setGetTextFromValueFunc([](double value) { return String(round(value * 1000)) + " ms"; });
+    decSlider.setGetTextFromValueFunc([](double value) { return String((int) round(value * 1000)) + " ms"; });
     sliderGroup.addAndMakeVisible(&decSlider);
     decAttachment = new SliderAttachment(processor.parameters, "env1dec", decSlider);
 
     susSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     susSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
-    susSlider.setGetTextFromValueFunc([](double value) { return String(round(value * 100)) + "%"; });
+    susSlider.setGetTextFromValueFunc([](double value) { return String((int) round(value * 100)) + "%"; });
     sliderGroup.addAndMakeVisible(&susSlider);
     susAttachment = new SliderAttachment(processor.parameters, "env1sus", susSlider);
 
     relSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     relSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
-    relSlider.setGetTextFromValueFunc([](double value) { return String(round(value * 1000)) + " ms"; });
+    relSlider.setGetTextFromValueFunc([](double value) { return String((int) round(value * 1000)) + " ms"; });
     sliderGroup.addAndMakeVisible(&relSlider);
     relAttachment = new SliderAttachment(processor.parameters, "env1rel", relSlider);
 

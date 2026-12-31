@@ -1,0 +1,11 @@
+version = "0.2"
+title = "Andes"
+description = "Synthesiser whose waveform is Perlin noise"
+authors = ["Artem Popov"]
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/artfwo/andes"
+
+[upstream]
+repository = "https://github.com/artfwo/andes"
+commit = "1fae551d8762d1da98e06a669ffdcb2af9fb73e7"
+changes = "Built for WebAssembly, with the editor as a separate web module, an oscillator that stays finite with much warping, and a seed that can change while it plays."

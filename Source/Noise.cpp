@@ -21,6 +21,7 @@
 Noise::Noise()
 {
     setSeed(0x568fd34e);
+    update();
 }
 
 Noise::~Noise()
@@ -40,7 +41,18 @@ void Noise::setSeed(uint32_t seed)
 
     for (int z = 0; z < 65536; ++z)
     {
-        gradients[z] = random() * randomMultiplier * 2.0f - 1.0f;
+        tables[writing][z] = random() * randomMultiplier * 2.0f - 1.0f;
+    }
+
+    writing = waiting.exchange(writing | fresh) & 3;
+}
+
+void Noise::update()
+{
+    if ((waiting.load() & fresh) != 0)
+    {
+        playing = waiting.exchange(playing) & 3;
+        gradients = tables[playing];
     }
 }
 
@@ -52,7 +64,7 @@ float Noise::noise(float z, float offset)
     int z1 = (int) z % 65536U;
     int z2 = (z1 + 1) % 65536U;
 
-    float dz1 = z - z1;
+    float dz1 = z - (int) z; // not z1: warping also reaches below 0 and above 65535, where z1 wraps
     float dz2 = dz1 - 1.0f;
 
     g1 = gradients[z1];

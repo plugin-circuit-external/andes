@@ -40,4 +40,8 @@ private:
     double frequency, normalizedFrequency, maxFrequency, minFrequency;
     AndesAudioProcessor& processor;
     EnvelopeGenerator envGen;
+    std::atomic<float>* octaves;
+    std::atomic<float>* persistence;
+    std::atomic<float>* offset;
+    std::atomic<float>* warping;
 };

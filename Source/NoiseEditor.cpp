@@ -28,7 +28,7 @@ NoiseEditor::NoiseEditor(AndesAudioProcessor& processor) : processor(processor)
     warpSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     warpSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
     warpSlider.setGetTextFromValueFunc([](double value) {
-        return "." + String(round(value * 100));
+        return "." + String((int) round(value * 100));
     });
     sliderGroup.addAndMakeVisible(&warpSlider);
     warpAttachment = new SliderAttachment(processor.parameters, "warping", warpSlider);
@@ -36,7 +36,7 @@ NoiseEditor::NoiseEditor(AndesAudioProcessor& processor) : processor(processor)
     offsetSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     offsetSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
     offsetSlider.setGetTextFromValueFunc([](double value) {
-        return String(round(value / 4.0f * 360)) + String(CharPointer_UTF8 ("\xc2\xb0"));
+        return String((int) round(value / 4.0f * 360)) + String(CharPointer_UTF8 ("\xc2\xb0"));
     });
     offsetSlider.setRotaryParameters(0, float_Pi * 2.0f, false);
     sliderGroup.addAndMakeVisible(&offsetSlider);
@@ -50,7 +50,7 @@ NoiseEditor::NoiseEditor(AndesAudioProcessor& processor) : processor(processor)
     persistenceSlider.setSliderStyle(Slider::RotaryVerticalDrag);
     persistenceSlider.setTextBoxStyle(Slider::TextBoxBelow, true, 50, 15);
     persistenceSlider.setGetTextFromValueFunc([](double value) {
-        return "." + String(round(value * 100));
+        return "." + String((int) round(value * 100));
     });
     sliderGroup.addAndMakeVisible(&persistenceSlider);
     persistenceAttachment = new SliderAttachment(processor.parameters, "persistence", persistenceSlider);

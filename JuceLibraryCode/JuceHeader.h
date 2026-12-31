@@ -12,6 +12,10 @@
 
 #pragma once
 
+#if ANDES_WEBCLAP
+#include "../wclap/juce_header.h"
+#else
+
 #include "AppConfig.h"
 
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -44,4 +48,6 @@ namespace ProjectInfo
     const char* const  versionString  = "0.1";
     const int          versionNumber  = 0x100;
 }
+#endif
+
 #endif

@@ -17,7 +17,9 @@
 */
 
 #include "PluginProcessor.h"
+#if ! ANDES_HEADLESS // the WebCLAP module: its editor is in the page
 #include "PluginEditor.h"
+#endif
 #include "AndesSound.h"
 #include "AndesVoice.h"
 
@@ -25,53 +27,43 @@
 AndesAudioProcessor::AndesAudioProcessor()
      : AudioProcessor(BusesProperties().withOutput("Output", AudioChannelSet::stereo(), true)), parameters(*this, nullptr)
 {
-    parameters.createAndAddParameter("octaves", "octaves", String(),
-                                     NormalisableRange<float> (1.0f, 16.0f, 1.0f),
-                                     1,
-                                     nullptr,
-                                     nullptr);
+    const auto addParameter = [this](const char* name, NormalisableRange<float> range, float defaultValue)
+    {
+        parameters.createAndAddParameter(std::make_unique<AudioProcessorValueTreeState::Parameter>(
+            ParameterID { name, 1 }, name, range, defaultValue));
+    };
 
-    parameters.createAndAddParameter("persistence", "persistence", String(),
-                                     NormalisableRange<float> (0.0f, 1.0f),
-                                     0.5f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("octaves",
+                 NormalisableRange<float> (1.0f, 16.0f, 1.0f),
+                 1);
 
-    parameters.createAndAddParameter("env1att", "env1att", String(),
-                                     NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
-                                     0.005f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("persistence",
+                 NormalisableRange<float> (0.0f, 1.0f),
+                 0.5f);
 
-    parameters.createAndAddParameter("env1dec", "env1dec", String(),
-                                     NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
-                                     0.2f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("env1att",
+                 NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
+                 0.005f);
 
-    parameters.createAndAddParameter("env1sus", "env1sus", String(),
-                                     NormalisableRange<float> (0.0f, 1.0f),
-                                     0.5f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("env1dec",
+                 NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
+                 0.2f);
 
-    parameters.createAndAddParameter("env1rel", "env1rel", String(),
-                                     NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
-                                     0.050f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("env1sus",
+                 NormalisableRange<float> (0.0f, 1.0f),
+                 0.5f);
 
-    parameters.createAndAddParameter("offset", "offset", String(),
-                                     NormalisableRange<float> (0.0f, 4.0f),
-                                     0.0f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("env1rel",
+                 NormalisableRange<float> (0.001f, 9.0f, 0, 0.55),
+                 0.050f);
 
-    parameters.createAndAddParameter("warping", "warping", String(),
-                                     NormalisableRange<float> (0.0f, 1.0f),
-                                     0.0f,
-                                     nullptr,
-                                     nullptr);
+    addParameter("offset",
+                 NormalisableRange<float> (0.0f, 4.0f),
+                 0.0f);
+
+    addParameter("warping",
+                 NormalisableRange<float> (0.0f, 1.0f),
+                 0.0f);
 
     parameters.state = ValueTree(Identifier("AndesProgram"));
     parameters.state.setProperty("version", 0, nullptr);
@@ -152,6 +144,14 @@ void AndesAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     synth.setCurrentPlaybackSampleRate(sampleRate);
 }
 
+void AndesAudioProcessor::reset()
+{
+    synth.allNotesOff(0, false);
+#if ANDES_HEADLESS
+    heldNotes.clear();
+#endif
+}
+
 void AndesAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
@@ -196,6 +196,9 @@ void AndesAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
     for (int i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear(i, 0, buffer.getNumSamples());
 
+    noise.update();
+
+#if ! ANDES_HEADLESS
     if (AudioProcessorEditor* editor = getActiveEditor())
     {
         if (AndesAudioProcessorEditor* andesEditor = dynamic_cast<AndesAudioProcessorEditor*> (editor))
@@ -203,8 +206,15 @@ void AndesAudioProcessor::processBlock(AudioSampleBuffer& buffer, MidiBuffer& mi
             andesEditor->keyboardState.processNextMidiBuffer(midiMessages, 0, buffer.getNumSamples(), true);
         }
     }
+#else
+    heldNotes.follow(midiMessages);
+#endif
 
     synth.renderNextBlock(buffer, midiMessages, 0, buffer.getNumSamples());
+
+    // With much warping and persistence single samples reach several hundred
+    for (int i = 0; i < totalNumOutputChannels; ++i)
+        FloatVectorOperations::clip(buffer.getWritePointer(i), buffer.getReadPointer(i), -99.0f, 99.0f, buffer.getNumSamples());
 }
 
 //==============================================================================
@@ -215,25 +225,34 @@ bool AndesAudioProcessor::hasEditor() const
 
 AudioProcessorEditor* AndesAudioProcessor::createEditor()
 {
+#if ANDES_HEADLESS
+    return nullptr;
+#else
     return new AndesAudioProcessorEditor(*this);
+#endif
 }
 
 //==============================================================================
 void AndesAudioProcessor::getStateInformation(MemoryBlock& destData)
 {
     internalParameters.setProperty("seed", (int64) noise.getSeed(), nullptr);
-    ScopedPointer<XmlElement> xml(parameters.state.createXml());
+    std::unique_ptr<XmlElement> xml(parameters.copyState().createXml());
     copyXmlToBinary(*xml, destData);
 }
 
 void AndesAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
-    ScopedPointer<XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
+    std::unique_ptr<XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     
     if (xmlState != nullptr)
     {
         if (xmlState->hasTagName(parameters.state.getType()))
         {
+            // A value that isn't a number would silence a voice for good
+            for (auto* parameter : xmlState->getChildIterator())
+                if (! std::isfinite(parameter->getDoubleAttribute("value")))
+                    parameter->removeAttribute("value");
+
             parameters.state = ValueTree::fromXml(*xmlState);
             internalParameters = parameters.state.getOrCreateChildWithName("Internal", nullptr);
             noise.setSeed((uint32_t) (int64) internalParameters.getProperty("seed"));

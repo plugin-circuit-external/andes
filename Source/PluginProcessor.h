@@ -20,6 +20,9 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 #include "Noise.h"
+#if ANDES_HEADLESS
+#include "../wclap/held_notes.h"
+#endif
 
 //==============================================================================
 /**
@@ -34,6 +37,7 @@ public:
     //==============================================================================
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
+    void reset() override;
 
    #ifndef JucePlugin_PreferredChannelConfigurations
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
@@ -67,6 +71,10 @@ public:
 
     AudioProcessorValueTreeState parameters;
     ValueTree internalParameters;
+
+#if ANDES_HEADLESS
+    HeldNotes heldNotes; // for the keyboard in the page
+#endif
 
 private:
     //==============================================================================

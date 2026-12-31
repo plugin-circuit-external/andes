@@ -43,10 +43,10 @@ public:
 private:
     AndesAudioProcessor& processor;
 
-    float* attackParam;
-    float* decayParam;
-    float* sustainParam;
-    float* releaseParam;
+    std::atomic<float>* attackParam;
+    std::atomic<float>* decayParam;
+    std::atomic<float>* sustainParam;
+    std::atomic<float>* releaseParam;
 
     double sampleRate;
     float level;
