@@ -84,8 +84,8 @@ void EnvelopeEditor::resized()
     susSlider.setBounds(sliderWidth * 2, sliderY, sliderWidth, sliderHeight);
     relSlider.setBounds(sliderWidth * 3, sliderY, sliderWidth, sliderHeight);
 
-    attLabel.setBounds(sliderWidth * 0, sliderY + sliderHeight + 5, sliderWidth, 10);
-    decLabel.setBounds(sliderWidth * 1, sliderY + sliderHeight + 5, sliderWidth, 10);
-    susLabel.setBounds(sliderWidth * 2, sliderY + sliderHeight + 5, sliderWidth, 10);
-    relLabel.setBounds(sliderWidth * 3, sliderY + sliderHeight + 5, sliderWidth, 10);
+    attLabel.setBounds(sliderWidth * 0, sliderY + sliderHeight + 3, sliderWidth, 14);
+    decLabel.setBounds(sliderWidth * 1, sliderY + sliderHeight + 3, sliderWidth, 14);
+    susLabel.setBounds(sliderWidth * 2, sliderY + sliderHeight + 3, sliderWidth, 14);
+    relLabel.setBounds(sliderWidth * 3, sliderY + sliderHeight + 3, sliderWidth, 14);
 }

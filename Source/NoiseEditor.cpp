@@ -89,8 +89,8 @@ void NoiseEditor::resized()
     octavesSlider.setBounds(sliderWidth * 2, sliderY, sliderWidth, sliderHeight);
     persistenceSlider.setBounds(sliderWidth * 3, sliderY, sliderWidth, sliderHeight);
 
-    warpLabel.setBounds(sliderWidth * 0, sliderY + sliderHeight + 5, sliderWidth, 10);
-    offsetLabel.setBounds(sliderWidth * 1, sliderY + sliderHeight + 5, sliderWidth, 10);
-    octavesLabel.setBounds(sliderWidth * 2, sliderY + sliderHeight + 5, sliderWidth, 10);
-    persistenceLabel.setBounds(sliderWidth * 3, sliderY + sliderHeight + 5, sliderWidth, 10);
+    warpLabel.setBounds(sliderWidth * 0, sliderY + sliderHeight + 3, sliderWidth, 14);
+    offsetLabel.setBounds(sliderWidth * 1, sliderY + sliderHeight + 3, sliderWidth, 14);
+    octavesLabel.setBounds(sliderWidth * 2, sliderY + sliderHeight + 3, sliderWidth, 14);
+    persistenceLabel.setBounds(sliderWidth * 3, sliderY + sliderHeight + 3, sliderWidth, 14);
 }

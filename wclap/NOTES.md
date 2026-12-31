@@ -20,7 +20,8 @@ The original calls itself "still in early stages of development".
 - A reset by the host ends the notes at once.
 - The voices look up the parameters by name once, not for every sample.
 - `ANDES_HEADLESS` leaves out the editor in the module. The keys that sound come to the page's keyboard from the module.
-- The editor writes with DejaVu Sans, the original with the system's font.
+- The editor writes with DejaVu Sans, the original with the system's font. The names under the knobs get 4 pixels more height, or they would lose the lower
+  ends of letters.
 - JUCE 8.0.18 in place of 5.3.2. The host shows a parameter's value (0.005 for the attack in seconds) instead of its position from 0 to 1.
 
 ## As in the original
@@ -29,3 +30,18 @@ The original calls itself "still in early stages of development".
 - The seed can't be typed in.
 - The parameters are called "env1att" and so on, without units.
 - A note that takes over the voice of another one starts without a fade.
+
+## What works
+
+Tested in Chromium, WebKit and Firefox:
+
+- Notes from the host, from the screen's keyboard and from the computer's keys, which are all released, also when the window loses the focus.
+- All knobs, "Randomize" with and without audio running, and sessions, which come back with the same waveform.
+
+The oscillator gives the same samples as the original wherever the original's are finite.
+
+16 octaves at high sample rates need much computing time for each voice.
+
+## Not tested
+
+The page in a native host, and touch.
